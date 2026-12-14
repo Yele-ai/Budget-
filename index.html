@@ -421,7 +421,14 @@ const A={
   import(){importText($('#bak').value)},
   reset(){openSheet(`<h3 id="shT">Tout effacer ?</h3><p>Tous les mois, revenus et dépenses seront supprimés de ce téléphone.</p><div class="row2"><button class="btn r" id="rYes">Oui, tout effacer</button><button class="btn g" id="rNo">Annuler</button></div>`)}
 };
-function importText(t){try{const o=JSON.parse(t);if(!o||typeof o.months!=='object')throw 0;snap();S=o;S.cats=S.cats||DEF_CATS.slice();applyColor();commit('Données importées',true)}catch(e){toast('Sauvegarde illisible')}}
+function importText(t){try{const o=JSON.parse(String(t).trim());if(!o||typeof o.months!=='object')throw 0;snap();
+  if(o.fusion){let n=0;S.sample&&(S={v:1,color:S.color,cats:S.cats,months:{}});
+    (o.cats||[]).forEach(c=>{if(!S.cats.includes(c))S.cats.splice(Math.max(S.cats.length-1,0),0,c)});
+    for(const[k,mo]of Object.entries(o.months)){const m=W(k);
+      for(const L of['expenses','extras','planned'])(mo[L]||[]).forEach(x=>{if(!m[L].some(y=>y.id===x.id)){m[L].push(x);n++}});
+      if(mo.income&&!m.income){m.income=mo.income;m.incomeLabel=mo.incomeLabel||'Salaire'}}
+    view=Object.keys(o.months).sort().pop()||view;tab='hist';commit(n+' opérations importées',true);return}
+  S=o;S.cats=S.cats||DEF_CATS.slice();applyColor();commit('Données importées',true)}catch(e){toast('Sauvegarde illisible')}}
 
 /* ---------- événements ---------- */
 document.addEventListener('click',e=>{
